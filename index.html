@@ -249,7 +249,7 @@
 
     <h3>Precise positioning in simulation</h3>
     <p>
-      We evaluate precise positioning over 300 episodes, covering different initial-to-target distances and orientation changes. The controller reaches within 1 cm of the target pose in fewer than 20 steps. The average episode completion time is 5.96 seconds.
+      We evaluate precise positioning over 300 episodes, covering different initial-to-target distances and orientation changes. The controller reaches within 1 cm of the target pose in fewer than 20 steps.
     </p>
     <figure>
       <img src="figures/fig6.png" alt="Number of control steps for simulated precise positioning across target categories">
@@ -258,7 +258,6 @@
     <div class="stats">
       <div class="stat"><div class="big">300</div><div class="label">positioning episodes</div></div>
       <div class="stat"><div class="big">&lt; 20</div><div class="label">steps to reach within 1 cm</div></div>
-      <div class="stat"><div class="big">5.96 s</div><div class="label">average episode completion time</div></div>
     </div>
     <p>
       Against the model-free policy of Ferrandis et al. (2023), the proposed method achieves 100% task completion at both evaluated thresholds: 3 mm / 2° and 7.5 mm / 5°.
@@ -341,7 +340,7 @@
       At each control iteration, the controller samples candidate contact positions across all four sides and explores a range of push directions. It also varies the direction throughout each rollout and selects the candidate with the lowest predicted cost. These changes provide a richer set of action sequences for moving objects toward more distant target poses.
     </p>
     <p>
-      In simulation, the object-specific controller reduces the number of steps required to reach the evaluated precision thresholds by approximately half compared with the base controller. It also substantially reduces robot travel distance. The controller completes its evaluated episodes in an average of 5.80 seconds.
+      In simulation, the object-specific controller reduces the number of steps required to reach the evaluated precision thresholds by approximately half compared with the base controller. It also substantially reduces robot travel distance.
     </p>
     <div class="highlight">
       <b>Key result:</b> Wider push magnitudes and object-aware contact sampling make longer-range repositioning more efficient while preserving precise final positioning.
