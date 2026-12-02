@@ -149,7 +149,7 @@
       The central idea is to separate learning how objects move under pushing from deciding what the robot should do next. A recurrent model uses recent interaction history to predict object motion, while the controller evaluates candidate actions against a task-specific objective. This modular design allows the same learned dynamics framework to support different manipulation goals without retraining for each task.
     </p>
     <p>
-      We evaluate the approach in simulation and on a Franka Panda robot. The experiments demonstrate accurate pose prediction, high-precision positioning, path following, obstacle-aware manipulation, dynamic switching between contact sides, and efficient control over both short and long pushing distances.
+      We evaluate the approach in simulation and on a Franka Panda robot. The experiments demonstrate accurate pose prediction, high-precision positioning, trajectory following, obstacle avoidance, dynamic switching between contact sides, and efficient control over both short and long pushing distances.
     </p>
     <div class="stats">
       <div class="stat"><div class="big">3</div><div class="label">manipulation tasks</div></div>
@@ -281,7 +281,7 @@
 
     <h3>Obstacle avoidance in simulation</h3>
     <p>
-      We evaluate obstacle-aware manipulation in environments containing one or multiple obstacles. The controller combines the target-pose objective with penalties based on the proximity of both the object and the pusher to obstacle surfaces, enabling the object to reach its target while navigating around intervening obstacles.
+      We evaluate obstacle avoidance in environments containing one or multiple obstacles. The controller combines the target-pose objective with penalties based on the proximity of both the object and the pusher to obstacle surfaces, enabling the object to reach its target while navigating around intervening obstacles.
     </p>
 
     <h3>Real-world experiments with Franka Panda</h3>
@@ -312,7 +312,7 @@
       <figcaption><b>Figure 13.</b> Real-world demonstrations of (a) obstacle avoidance through a two-obstacle passage and (b) L-shaped trajectory following.</figcaption>
     </figure>
     <p>
-      For real-world trajectory following, the average displacement error is 5–7 mm across circular and L-shaped paths. In obstacle-avoidance trials, all ten experiments reach the target while maintaining at least 1 cm of clearance from obstacles.
+      For real-world trajectory following, the average displacement error is 5–7 mm across circular and L-shaped paths. In obstacle avoidance trials, all ten experiments reach the target while maintaining at least 1 cm of clearance from obstacles.
     </p>
 
     <h3>Why adaptive side switching matters</h3>
