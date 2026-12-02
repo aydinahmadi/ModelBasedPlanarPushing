@@ -79,6 +79,7 @@
   figure img { width: 50%; display: block; margin: 0 auto; border-radius: 6px; background: var(--soft); }
   figure.half img { width: 50%; }
   #results figure img, #object-specific figure img { width: 100%; }
+  figure.wide img { width: 100%; }
   figcaption, .caption { font-size: 0.92rem; color: var(--muted); margin-top: 8px; }
   figcaption b, .caption b { font-style: italic; color: var(--text); }
 
@@ -179,7 +180,7 @@
     <p>
       The model processes earlier interaction steps with Gated Recurrent Unit (GRU) layers and encodes the most recent state-action pair through fully connected layers. The resulting features are combined to predict the object's next translational and rotational motion. This architecture gives the controller a learned forward model for evaluating candidate pushes before executing them.
     </p>
-    <figure>
+    <figure class="wide">
       <img src="figures/fig3.png" alt="GRU-based push dynamics model architecture">
       <figcaption><b>Figure 3.</b> Dynamics-model architecture. Recurrent layers encode interaction history, while fully connected layers emphasize the current pushing action.</figcaption>
     </figure>
