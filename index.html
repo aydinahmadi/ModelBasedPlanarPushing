@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model-Based Adaptive Precision Control for Tabletop Planar Pushing Under Uncertain Dynamics</title>
+<meta name="description" content="One learned push dynamics model with a sampling-based MPPI controller handles side switching, precise posing, trajectory following and obstacle avoidance.">
+<style>
+  :root {
+    --text: #363636;
+    --muted: #6b6b6b;
+    --accent: #3273dc;
+    --bg: #ffffff;
+    --soft: #f7f7f7;
+    --line: #e6e6e6;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body {
+    margin: 0;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+    font-size: 16px;
+  }
+  a { color: var(--accent); }
+
+  nav.topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255,255,255,0.96);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(6px);
+  }
+  nav.topbar .inner {
+    max-width: 1000px; margin: 0 auto; padding: 0 20px;
+    height: 56px; display: flex; align-items: center; gap: 22px;
+    overflow-x: auto; white-space: nowrap;
+  }
+  nav.topbar .brand { font-weight: 700; color: var(--text); text-decoration: none; margin-right: auto; }
+  nav.topbar a.link { color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+  nav.topbar a.link:hover { color: var(--accent); }
+
+  header.hero { text-align: center; padding: 56px 20px 24px; }
+  header.hero h1 {
+    font-size: 2.1rem; line-height: 1.25; font-weight: 700;
+    margin: 0 auto 18px; max-width: 860px;
+  }
+  .authors { font-size: 1.1rem; margin: 0 0 6px; }
+  .affil { color: var(--muted); font-size: 0.95rem; margin: 0 0 18px; }
+  .buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 18px; border-radius: 6px;
+    background: #363636; color: #fff; text-decoration: none;
+    font-size: 0.95rem; font-weight: 600;
+  }
+  .btn:hover { background: #1f1f1f; }
+  .btn.soon { background: #b5b5b5; cursor: default; }
+  .btn.soon:hover { background: #b5b5b5; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid #b5b5b5; }
+  .btn.ghost:hover { background: var(--soft); }
+
+  main { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 40px 0 8px; border-top: 1px solid var(--line); margin-top: 36px; }
+  h2 { font-size: 1.6rem; margin: 0 0 16px; font-weight: 700; }
+  h2 .num { color: var(--muted); font-weight: 400; margin-right: 6px; }
+  h3 { font-size: 1.15rem; margin: 28px 0 8px; font-weight: 700; }
+  p { margin: 0 0 14px; }
+  ul { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  .tldr { font-size: 1.05rem; background: var(--soft); border-radius: 8px; padding: 16px 20px; margin: 0 0 18px; }
+  details.abstract { margin-top: 10px; }
+  details.abstract summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  details.abstract p { margin-top: 10px; }
+
+  figure { margin: 22px 0; }
+  figure img { width: 100%; display: block; border-radius: 6px; background: var(--soft); }
+  figure.half img { max-width: 70%; margin: 0 auto; }
+  figcaption, .caption { font-size: 0.92rem; color: var(--muted); margin-top: 8px; }
+  figcaption b, .caption b { font-style: italic; color: var(--text); }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 4px; font-size: 0.92rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-weight: 700; background: var(--soft); }
+  .num-col { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 18px 0; }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 16px; text-align: center; }
+  .stat .big { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+  .stat .label { color: var(--muted); font-size: 0.9rem; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 18px 0; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .card h3 { margin-top: 0; }
+
+  .highlight { border-left: 4px solid var(--accent); background: var(--soft); padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+
+  .bibtex-wrap { position: relative; }
+  pre {
+    background: var(--soft); border: 1px solid var(--line); border-radius: 8px;
+    padding: 16px; overflow-x: auto; font-size: 0.85rem; margin: 0;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .copy {
+    position: absolute; top: 10px; right: 10px;
+    background: #fff; border: 1px solid var(--line); border-radius: 5px;
+    padding: 4px 10px; font-size: 0.85rem; cursor: pointer; color: var(--text);
+  }
+
+  footer { border-top: 1px solid var(--line); margin-top: 48px; padding: 28px 20px; text-align: center; color: var(--muted); font-size: 0.9rem; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="inner">
+    <a class="brand" href="#top">Pushing</a>
+    <a class="link" href="#method">Method</a>
+    <a class="link" href="#results">Results</a>
+    <a class="link" href="#modified">Modified Version</a>
+    <a class="link" href="#generalization">Generalization</a>
+    <a class="link" href="#bibtex">BibTeX</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <h1>Model-Based Adaptive Precision Control for Tabletop Planar Pushing Under Uncertain Dynamics</h1>
+  <p class="authors">Aydin Ahmadi &nbsp;·&nbsp; Baris Akgun</p>
+  <p class="affil">arXiv:2510.03768 &nbsp;·&nbsp; cs.RO</p>
+  <div class="buttons">
+    <a class="btn" href="https://arxiv.org/pdf/2510.03768v2">Paper (PDF)</a>
+    <a class="btn" href="https://arxiv.org/abs/2510.03768">arXiv</a>
+    <span class="btn soon">Code (soon)</span>
+    <span class="btn soon">Video (soon)</span>
+    <a class="btn ghost" href="#bibtex">BibTeX</a>
+  </div>
+</header>
+
+<main>
+
+  <section id="overview">
+    <details class="abstract">
+      <summary>Abstract (click to expand)</summary>
+      <p>
+        Non-prehensile pushing lets a robot move objects it cannot grasp. Prior data-driven work usually targets one
+        narrow capability, such as side switching, precision, or a single task. This paper proposes a model-based
+        framework in which one learned dynamics model predicts object motion from recent history. A sampling-based
+        controller selects actions, and changing only its objective switches the task. The model is trained in
+        simulation with domain randomization and validated in simulation and on a Franka Panda robot with markerless
+        tracking. An object-specific variant that performs better than the base version is also reported, along with
+        tests on two unseen shapes.
+      </p>
+    </details>
+  </section>
+
+  <section id="method">
+    <h2><span class="num">1</span>Method</h2>
+
+    <h3>State-action representation</h3>
+    <p>
+      Each time step describes the object's pose change, the pusher's position relative to the object, and the
+      pusher's relative motion. A history of these steps is the model input, and the output is the object's predicted
+      change in position and orientation.
+    </p>
+    <figure>
+      <img src="figures/fig2.png" alt="State-action representation">
+      <figcaption><b>Figure 2.</b> State-action representation: object pose before and after a push, pusher position relative to the object, pusher motion, and the resulting object change.</figcaption>
+    </figure>
+
+    <h3>Push dynamics model</h3>
+    <p>
+      Older history steps pass through recurrent GRU layers, while the most recent step passes through separate fully
+      connected layers. The two branches are merged and passed through further layers to predict the object's motion.
+      Translation and rotation are predicted by two models with the same architecture.
+    </p>
+    <figure>
+      <img src="figures/fig3.png" alt="Push dynamics model architecture">
+      <figcaption><b>Figure 3.</b> Push dynamics model architecture.</figcaption>
+    </figure>
+
+    <h3>Data collection and domain randomization</h3>
+    <p>
+      Training data comes from a large set of simulated pushes on cubic objects, sampled across a range of directions
+      and push lengths from small nudges to several centimetres. Friction, restitution, object size and object mass
+      are randomized so the learned model transfers to the real robot.
+    </p>
+    <figure>
+      <img src="figures/fig4.png" alt="Data collection examples">
+      <figcaption><b>Figure 4.</b> Examples of individual simulated pushes used for data collection.</figcaption>
+    </figure>
+
+    <h3>Task switching through the controller objective</h3>
+    <p>
+      The controller samples contact points, push directions and push lengths, then selects actions by a weighted
+      average of their predicted outcomes. The same model supports several tasks, and only the objective changes:
+    </p>
+    <div class="cards">
+      <div class="card">
+        <h3>Precise posing</h3>
+        <p>Penalizes position error and weighted angle error to the target pose.</p>
+      </div>
+      <div class="card">
+        <h3>Trajectory following</h3>
+        <p>Penalizes the error to the next waypoint along the path.</p>
+      </div>
+      <div class="card">
+        <h3>Obstacle avoidance</h3>
+        <p>Penalizes the object and pusher coming close to obstacles.</p>
+      </div>
+    </div>
+    <figure>
+      <img src="figures/fig5.png" alt="Simulation environment for precision positioning">
+      <figcaption><b>Figure 5.</b> Simulation environment for precision positioning, showing the current object pose, the target pose and the pusher.</figcaption>
+    </figure>
+  </section>
+
+  <section id="results">
+    <h2><span class="num">2</span>Results</h2>
+
+    <h3>Model prediction accuracy</h3>
+    <p>
+      The model's one-step predictions are more accurate than both a model without history and the Cong et al. (2020)
+      baseline, on both small and big push ranges.
+    </p>
+    <table>
+      <thead><tr><th>Model / push range</th><th class="num-col">Position error (mm)</th><th class="num-col">Orientation error (rad)</th></tr></thead>
+      <tbody>
+        <tr><td>Ours, small pushes</td><td class="num-col">0.3</td><td class="num-col">0.003</td></tr>
+        <tr><td>Cong et al. 2020, small pushes</td><td class="num-col">1.2</td><td class="num-col">0.016</td></tr>
+        <tr><td>Ours, big pushes</td><td class="num-col">0.8</td><td class="num-col">0.007</td></tr>
+        <tr><td>Cong et al. 2020, big pushes</td><td class="num-col">6.2</td><td class="num-col">0.077</td></tr>
+      </tbody>
+    </table>
+    <p class="caption"><b>Table 1.</b> Mean one-step prediction errors.</p>
+
+    <h3>Precise posing in simulation</h3>
+    <figure>
+      <img src="figures/fig6.png" alt="Steps taken by the basic method in simulation">
+      <figcaption><b>Figure 6.</b> Steps taken by the base method across object categories in simulation, at four success thresholds.</figcaption>
+    </figure>
+    <div class="stats">
+      <div class="stat"><div class="big">300</div><div class="label">simulated posing episodes</div></div>
+      <div class="stat"><div class="big">&lt; 20</div><div class="label">steps to reach 1 cm</div></div>
+      <div class="stat"><div class="big">5.96 s</div><div class="label">average episode time</div></div>
+    </div>
+    <p>
+      Against a model-free baseline (Ferrandis et al., 2023), the proposed method succeeds in every tested case at
+      3 mm / 2° and 7.5 mm / 5°, where the baseline reaches 0.303 and 0.886 respectively.
+    </p>
+
+    <h3>Trajectory following and obstacle avoidance in simulation</h3>
+    <figure>
+      <img src="figures/fig11.png" alt="Simulated trajectory following">
+      <figcaption><b>Figure 11.</b> Simulated trajectory following on L-shaped and circular paths, with average position errors of 2–4 mm.</figcaption>
+    </figure>
+    <ul>
+      <li>Success falls as obstacles get closer together or more numerous.</li>
+      <li>Cul-de-sac layouts fail, since there is no global replanning.</li>
+    </ul>
+
+    <h3>Real world (Franka Panda)</h3>
+    <figure>
+      <img src="figures/fig1.png" alt="Real-robot setup" class="half">
+      <figcaption><b>Figure 1.</b> Real-robot setup: the robot pushes objects with a stick tipped with a small ball, and an RGBD camera provides perception.</figcaption>
+    </figure>
+    <figure>
+      <img src="figures/fig15.png" alt="Real-world performance for short and long distance configurations">
+      <figcaption><b>Figure 15.</b> Real-world performance for short-distance and long-distance configurations.</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>Episode type</th><th class="num-col">Success, 5°</th><th class="num-col">Success, 10°</th></tr></thead>
+      <tbody>
+        <tr><td>Long-distance</td><td class="num-col">0.875</td><td class="num-col">0.98</td></tr>
+        <tr><td>Short-distance</td><td class="num-col">0.86</td><td class="num-col">0.97</td></tr>
+        <tr><td>Random start and target</td><td class="num-col">0.90</td><td class="num-col">0.95</td></tr>
+      </tbody>
+    </table>
+    <p class="caption"><b>Table 2.</b> Real-world precise-posing success at a 1 cm position threshold.</p>
+    <figure>
+      <img src="figures/fig13.png" alt="Real-world obstacle avoidance and trajectory following">
+      <figcaption><b>Figure 13.</b> Real-world (a) two-obstacle avoidance, where the object rotates through a narrow passage, and (b) L-shaped trajectory following.</figcaption>
+    </figure>
+    <ul>
+      <li>Trajectory following reaches an average displacement error of 5–7 mm on L-shaped and circular paths.</li>
+      <li>Obstacle avoidance: all 10 trials reached the target with at least 1 cm clearance.</li>
+    </ul>
+
+    <h3>Side-switching ablation</h3>
+    <table>
+      <thead><tr><th>Configuration</th><th class="num-col">1 cm</th><th class="num-col">2 cm</th><th class="num-col">5 cm</th><th class="num-col">5°</th><th class="num-col">10°</th><th class="num-col">20°</th></tr></thead>
+      <tbody>
+        <tr><td>Full method</td><td class="num-col">1.00</td><td class="num-col">1.00</td><td class="num-col">1.00</td><td class="num-col">1.00</td><td class="num-col">1.00</td><td class="num-col">1.00</td></tr>
+        <tr><td>Fixed side (hand-picked)</td><td class="num-col">0.32</td><td class="num-col">0.66</td><td class="num-col">0.88</td><td class="num-col">0.85</td><td class="num-col">0.90</td><td class="num-col">0.93</td></tr>
+        <tr><td>Without orientation cost</td><td class="num-col">0.17</td><td class="num-col">0.33</td><td class="num-col">0.61</td><td class="num-col">0.32</td><td class="num-col">0.33</td><td class="num-col">0.45</td></tr>
+        <tr><td>With orientation cost</td><td class="num-col">0.02</td><td class="num-col">0.05</td><td class="num-col">0.36</td><td class="num-col">0.96</td><td class="num-col">1.00</td><td class="num-col">1.00</td></tr>
+      </tbody>
+    </table>
+    <p class="caption"><b>Table 3.</b> Success rates by position and orientation threshold.</p>
+  </section>
+
+  <section id="modified">
+    <h2><span class="num">3</span>Modified Version: Object-Specific Controller</h2>
+    <p>
+      The object-specific variant is tuned to one object and samples push directions on each of the object's four
+      sides. It outperforms the base version: it needs roughly half as many steps to reach the same precision in
+      simulation, and it finishes precise posing in under 10 steps to reach 2 cm for targets 20–30 cm away.
+    </p>
+    <div class="highlight">
+      The modified version is the better controller in simulation. Under wide and narrow direction sampling, it cuts
+      the steps required for short- and long-distance pushes relative to the base controller.
+    </div>
+    <figure>
+      <img src="figures/fig8.png" alt="Object-specific steps for short-distance pushes">
+      <figcaption><b>Figure 8.</b> Steps taken by the object-specific method for short-distance pushes in simulation, under wide and narrow initial direction sampling.</figcaption>
+    </figure>
+    <figure>
+      <img src="figures/fig9.png" alt="Object-specific steps for long-distance pushes">
+      <figcaption><b>Figure 9.</b> Steps taken by the object-specific method for long-distance pushes in simulation, under wide and narrow sampling.</figcaption>
+    </figure>
+    <figure>
+      <img src="figures/fig10.png" alt="Robot travel for the object-specific version">
+      <figcaption><b>Figure 10.</b> Robot travel distance for the object-specific version in simulation, across sampling widths and push distances.</figcaption>
+    </figure>
+  </section>
+
+  <section id="generalization">
+    <h2><span class="num">4</span>Generalization</h2>
+    <p>
+      The object-specific controller was tested on two unseen shapes, a cylinder and a square-base pyramid. It reached
+      100% success at the 1 cm threshold for both. The pyramid needed its contact points shifted inward to make pushing
+      feasible.
+    </p>
+    <figure>
+      <img src="figures/fig16.png" alt="Unseen object shapes">
+      <figcaption><b>Figure 16.</b> Unseen object shapes used to test the object-specific controller: a cylinder and a square-base pyramid, each with its target pose.</figcaption>
+    </figure>
+    <figure>
+      <img src="figures/fig17.png" alt="Object trajectories for cube, cylinder and pyramid">
+      <figcaption><b>Figure 17.</b> Object trajectories for the cube, cylinder and pyramid driven to the same goal from the same start.</figcaption>
+    </figure>
+  </section>
+
+  <section id="bibtex">
+    <h2><span class="num">5</span>BibTeX</h2>
+    <div class="bibtex-wrap">
+      <button class="copy" onclick="copyBib(this)">Copy</button>
+<pre><code id="bib">@misc{ahmadi2025modelbased,
+  title         = {Model-Based Adaptive Precision Control for Tabletop Planar Pushing Under Uncertain Dynamics},
+  author        = {Ahmadi, Aydin and Akgun, Baris},
+  year          = {2025},
+  eprint        = {2510.03768},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2510.03768}
+}</code></pre>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Project page for arXiv:2510.03768 · <a href="#top">Back to top</a></p>
+</footer>
+
+<script>
+  function copyBib(btn) {
+    const text = document.getElementById('bib').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied';
+      setTimeout(() => btn.textContent = 'Copy', 1500);
+    });
+  }
+</script>
+</body>
+</html>
